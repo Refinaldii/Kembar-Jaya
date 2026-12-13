@@ -1,0 +1,9 @@
+# Kembar Jaya Farm storefront
+#
+# The deployable site is the static HTML/CSS/vanilla-JS frontend in `frontend/`.
+# It has no build step, dependencies or package manager, so Netlify only needs
+# to publish that folder as-is. The Laravel API in `backend/` and the Streamlit
+# app in `streamlit-app/` are separate servers and are not part of this deploy.
+[build]
+  publish = "frontend"
+  command = "echo 'Static site: no build step required'"
