@@ -25,6 +25,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/orders', [OrderController::class, 'index'])->name('orders.index');
     Route::get('/orders/{order}', [OrderController::class, 'show'])->name('orders.show');
     Route::post('/orders/{order}/confirm-payment', [OrderController::class, 'confirmPayment'])->name('orders.confirm-payment');
+    Route::get('/orders/{order}/payment-proof', [OrderController::class, 'showPaymentProof'])->name('orders.payment-proof');
     Route::get('/admin/orders/{order}/payment-proof', [OrderController::class, 'downloadPaymentProof'])->name('admin.orders.payment-proof');
 });
 

@@ -103,6 +103,39 @@ class OrderPaymentProofTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_web_customer_can_upload_and_preview_image_payment_proof_and_admin_can_preview_inline(): void
+    {
+        Storage::fake('local');
+        $owner = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $admin = User::factory()->create(['role' => 'admin']);
+        $order = $this->createOrder($owner);
+
+        $this->actingAs($owner)
+            ->post('/orders/' . $order->id . '/confirm-payment', [
+                'payment_proof' => UploadedFile::fake()->image('bukti-transfer.png'),
+            ])
+            ->assertRedirect();
+
+        $order->refresh();
+        $this->assertNotNull($order->payment_proof);
+        $this->assertSame('pending', $order->status);
+        $this->assertTrue($order->hasImagePaymentProof());
+        Storage::disk('local')->assertExists($order->payment_proof);
+
+        $this->actingAs($owner)
+            ->get('/orders/' . $order->id . '/payment-proof')
+            ->assertOk();
+
+        $this->actingAs($otherUser)
+            ->get('/orders/' . $order->id . '/payment-proof')
+            ->assertForbidden();
+
+        $this->actingAs($admin)
+            ->get('/admin/orders/' . $order->id . '/payment-proof?inline=1')
+            ->assertOk();
+    }
+
     private function createOrder(User $user, string $paymentMethod = 'bank_transfer'): Order
     {
         return $user->orders()->create([

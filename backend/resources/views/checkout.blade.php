@@ -101,9 +101,6 @@
             <span>Total</span>
             <span style="color: var(--primary);">Rp{{ number_format($total + $shippingCost, 0, ',', '.') }}</span>
         </div>
-        <div style="margin-top:12px; font-size:12px; color:var(--muted); background:#fff; padding:10px 12px; border-radius:8px;">
-            Catatan: Integrasi API ongkos kirim belum diaktifkan; tim kami akan mengonfirmasi pengiriman jika diperlukan.
-        </div>
     </div>
 </div>
 @endsection

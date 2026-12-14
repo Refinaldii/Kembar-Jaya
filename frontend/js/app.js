@@ -3,7 +3,6 @@
     const cartBadgeEl = document.getElementById('cart-badge');
     const apiBannerEl = document.getElementById('api-status-banner');
     const apiStatusTextEl = document.getElementById('api-status-text');
-    const apiUrlInputEl = document.getElementById('api-url-input');
     const adminLinkEl = document.getElementById('admin-panel-link');
     const pageBackButtonEl = document.getElementById('page-back-btn');
     const toastContainerEl = document.getElementById('toast-container');
@@ -71,7 +70,6 @@
 
     function showApiBanner(message) {
         apiStatusTextEl.textContent = message;
-        apiUrlInputEl.value = window.KJF_CONFIG.getApiBase();
         apiBannerEl.classList.remove('hidden');
     }
 
@@ -651,7 +649,6 @@
                     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:16px; margin-top:24px; padding-top:20px; border-top:2px solid var(--border);">
                         <div>
                             <div style="font-size:20px; font-weight:700;">Total Belanja: <span style="color:var(--primary);">${formatRupiah(total)}</span></div>
-                            <div style="font-size:12px; color:var(--muted); margin-top:4px;">Ongkos kirim akan dihitung terpisah setelah API pengiriman diaktifkan.</div>
                         </div>
                         <a href="#/checkout" class="btn btn-dark">Lanjut ke Pembayaran &rarr;</a>
                     </div>
@@ -821,9 +818,6 @@
                         <span>Total</span>
                         <span style="color:var(--primary);">${formatRupiah(subtotal)}</span>
                     </div>
-                    <div class="alert alert-info" style="margin-top:14px; margin-bottom:0; font-size:12px;">
-                        Integrasi API ongkos kirim ditunda terlebih dahulu; ongkir akan dikonfirmasi oleh admin jika diperlukan.
-                    </div>
                 </div>
             </div>
         `;
@@ -989,7 +983,7 @@
                             <p style="font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:12px;">
                                 ${
                                     o.payment_method === 'bank_transfer'
-                                        ? `Transfer sebesar <strong>${formatRupiah(o.total_amount)}</strong> ke Rekening BCA <strong>1234-5678-90</strong> a.n. <strong>Kembar Jaya Farm</strong>.`
+                                        ? `Transfer sebesar <strong>${formatRupiah(o.total_amount)}</strong> ke Rekening BCA <strong>780-561-6393</strong> a.n. <strong>Kembar Jaya Farm</strong>.`
                                         : `Bayar melalui E-Wallet sebesar <strong>${formatRupiah(o.total_amount)}</strong> ke nomor <strong>0812-3456-7890</strong> a.n. <strong>Kembar Jaya Farm</strong>.`
                                 }
                             </p>
@@ -1126,16 +1120,16 @@
                 <form id="login-form">
                     <div class="form-group">
                         <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-input" placeholder="pelanggan@kembarjaya.com" required>
+                        <input type="email" name="email" class="form-input" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh@email.com" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Password</label>
                         <input type="password" name="password" class="form-input" placeholder="••••••••" required>
                     </div>
-                    <button type="submit" class="btn btn-dark btn-block">Masuk</button>
-                    <div class="alert alert-info" style="margin-top:14px; margin-bottom:0; font-size:12px;">
-                        Akun demo pelanggan: <strong>pelanggan@kembarjaya.com</strong> / password: <strong>password</strong>
+                    <div style="text-align:right; margin:-4px 0 14px;">
+                        <a href="#/forgot-password" class="section-link" style="font-size:13px;">Lupa password?</a>
                     </div>
+                    <button type="submit" class="btn btn-dark btn-block">Masuk</button>
                 </form>
 
                 <form id="register-form" class="hidden">
@@ -1145,7 +1139,7 @@
                     </div>
                     <div class="form-group">
                         <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-input" placeholder="email@example.com" required>
+                        <input type="email" name="email" class="form-input" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh@email.com" required>
                     </div>
                     <div class="form-group">
                         <label class="form-label">Password</label>
@@ -1222,6 +1216,121 @@
         });
     }
 
+    function renderForgotPassword() {
+        appEl.innerHTML = `
+            <div class="panel auth-box">
+                <div style="text-align:center; margin-bottom:18px;">
+                    <div style="font-size:28px; margin-bottom:6px;">🔑</div>
+                    <h2 style="color:var(--primary-dark);">Lupa Password?</h2>
+                    <p style="font-size:13px; color:var(--muted);">Masukkan email Anda untuk menerima link reset password.</p>
+                </div>
+
+                <div id="forgot-success" class="alert alert-info hidden"></div>
+                <div id="forgot-error" class="alert alert-error hidden"></div>
+
+                <form id="forgot-password-form">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-input" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh@email.com" required>
+                    </div>
+                    <button type="submit" id="forgot-submit-btn" class="btn btn-dark btn-block">Kirim Link Reset Password</button>
+                </form>
+
+                <div style="text-align:center; margin-top:16px; font-size:13px;">
+                    Ingat password? <a href="#/login" class="section-link">Kembali ke Login</a>
+                </div>
+            </div>
+        `;
+
+        document.getElementById('forgot-password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const successBox = document.getElementById('forgot-success');
+            const errBox = document.getElementById('forgot-error');
+            const submitBtn = document.getElementById('forgot-submit-btn');
+
+            successBox.classList.add('hidden');
+            errBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Mengirim...';
+
+            try {
+                const res = await window.KJF_API.forgotPassword(form.email.value.trim());
+                successBox.textContent = res.message || 'Link reset password telah dikirim ke email Anda.';
+                successBox.classList.remove('hidden');
+                form.reset();
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove('hidden');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Kirim Link Reset Password';
+            }
+        });
+    }
+
+    function renderResetPassword(queryString) {
+        const qs = new URLSearchParams(queryString || '');
+        const token = qs.get('token') || '';
+        const email = qs.get('email') || '';
+
+        appEl.innerHTML = `
+            <div class="panel auth-box">
+                <div style="text-align:center; margin-bottom:18px;">
+                    <div style="font-size:28px; margin-bottom:6px;">🔒</div>
+                    <h2 style="color:var(--primary-dark);">Buat Password Baru</h2>
+                    <p style="font-size:13px; color:var(--muted);">Masukkan password baru untuk akun Anda.</p>
+                </div>
+
+                <div id="reset-error" class="alert alert-error hidden"></div>
+
+                <form id="reset-password-form">
+                    <input type="hidden" name="token" value="${esc(token)}">
+                    <div class="form-group">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-input" value="${esc(email)}" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="contoh@email.com" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Password Baru</label>
+                        <input type="password" name="password" class="form-input" placeholder="Minimal 6 karakter" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Konfirmasi Password Baru</label>
+                        <input type="password" name="password_confirmation" class="form-input" placeholder="Ulangi password baru" required>
+                    </div>
+                    <button type="submit" id="reset-submit-btn" class="btn btn-dark btn-block">Simpan Password Baru</button>
+                </form>
+            </div>
+        `;
+
+        document.getElementById('reset-password-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const form = e.target;
+            const errBox = document.getElementById('reset-error');
+            const submitBtn = document.getElementById('reset-submit-btn');
+
+            errBox.classList.add('hidden');
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Menyimpan...';
+
+            try {
+                const res = await window.KJF_API.resetPassword({
+                    token: form.token.value.trim(),
+                    email: form.email.value.trim(),
+                    password: form.password.value,
+                    password_confirmation: form.password_confirmation.value,
+                });
+                toast(res.message || 'Password berhasil direset.');
+                window.location.hash = '#/login';
+            } catch (err) {
+                errBox.textContent = err.message;
+                errBox.classList.remove('hidden');
+                submitBtn.disabled = false;
+                submitBtn.textContent = 'Simpan Password Baru';
+            }
+        });
+    }
+
     function handleError(err) {
         if (err && err.isNetworkError) {
             showApiBanner(err.message);
@@ -1268,7 +1377,8 @@
         document.getElementById('nav-links').classList.remove('open');
 
         const raw = currentRoute.replace(/^#\/?/, '');
-        const parts = raw.split('/').filter(Boolean);
+        const [pathPart, queryPart = ''] = raw.split('?');
+        const parts = pathPart.split('/').filter(Boolean);
         const route = parts[0] || 'home';
         const param = parts[1] ? decodeURIComponent(parts[1]) : null;
 
@@ -1293,6 +1403,10 @@
                 await renderOrders();
             } else if (route === 'login') {
                 renderAuth();
+            } else if (route === 'forgot-password') {
+                renderForgotPassword();
+            } else if (route === 'reset-password') {
+                renderResetPassword(queryPart);
             } else {
                 await renderHome();
             }
@@ -1331,8 +1445,7 @@
         window.location.hash = '#/home';
     });
 
-    document.getElementById('api-url-save').addEventListener('click', () => {
-        window.KJF_CONFIG.setApiBase(apiUrlInputEl.value);
+    document.getElementById('api-retry-btn').addEventListener('click', () => {
         syncNavbar();
         router();
     });

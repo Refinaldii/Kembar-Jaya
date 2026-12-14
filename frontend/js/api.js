@@ -19,7 +19,7 @@ window.KJF_API = {
                 headers,
             });
         } catch (err) {
-            const error = new Error('Server backend tidak terjangkau. Pastikan Laravel berjalan di ' + window.KJF_CONFIG.getBackendOrigin());
+            const error = new Error('Tidak dapat terhubung ke server. Silakan coba beberapa saat lagi.');
             error.isNetworkError = true;
             throw error;
         }
@@ -95,6 +95,20 @@ window.KJF_API = {
 
     register(payload) {
         return this.request('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify(payload),
+        });
+    },
+
+    forgotPassword(email) {
+        return this.request('/auth/forgot-password', {
+            method: 'POST',
+            body: JSON.stringify({ email }),
+        });
+    },
+
+    resetPassword(payload) {
+        return this.request('/auth/reset-password', {
             method: 'POST',
             body: JSON.stringify(payload),
         });

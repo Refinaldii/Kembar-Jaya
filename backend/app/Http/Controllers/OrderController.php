@@ -33,7 +33,7 @@ class OrderController extends Controller
         return view('order_detail', compact('order'));
     }
 
-    public function confirmPayment(Order $order)
+    public function confirmPayment(Request $request, Order $order)
     {
         if ($order->user_id !== auth()->id()) {
             abort(403);
@@ -43,20 +43,55 @@ class OrderController extends Controller
             return back()->with('error', 'Pembayaran COD dilakukan saat pesanan diterima.');
         }
 
-        if ($order->status === 'pending') {
-            $order->update(['status' => 'paid']);
-            return back()->with('success', 'Konfirmasi pembayaran diterima! Pesanan Anda sedang diproses.');
+        if ($order->status !== 'pending') {
+            return back()->with('error', 'Bukti hanya dapat dikirim untuk pesanan yang menunggu pembayaran.');
         }
 
-        return back();
+        $validated = $request->validate([
+            'payment_proof' => 'required|file|mimes:jpg,jpeg,png,webp,pdf|max:5120',
+        ], [
+            'payment_proof.required' => 'Pilih foto atau bukti pembayaran terlebih dahulu.',
+            'payment_proof.mimes' => 'Bukti pembayaran harus berupa JPG, PNG, WEBP, atau PDF.',
+            'payment_proof.max' => 'Ukuran bukti pembayaran maksimal 5 MB.',
+        ]);
+
+        $path = $validated['payment_proof']->store('payment-proofs', 'local');
+
+        if (!$path) {
+            return back()->with('error', 'Bukti pembayaran gagal disimpan. Silakan coba lagi.');
+        }
+
+        $previousPath = $order->payment_proof;
+        $order->update(['payment_proof' => $path]);
+
+        if ($previousPath && $previousPath !== $path) {
+            Storage::disk('local')->delete($previousPath);
+        }
+
+        return back()->with('success', 'Bukti pembayaran berhasil dikirim dan menunggu verifikasi admin.');
     }
 
-    public function downloadPaymentProof(Order $order)
+    public function showPaymentProof(Order $order)
+    {
+        abort_unless($order->user_id === auth()->id() || auth()->user()?->role === 'admin', 403);
+
+        if (!$order->payment_proof || !Storage::disk('local')->exists($order->payment_proof)) {
+            abort(404);
+        }
+
+        return Storage::disk('local')->response($order->payment_proof);
+    }
+
+    public function downloadPaymentProof(Request $request, Order $order)
     {
         abort_unless(auth()->user()?->role === 'admin', 403);
 
         if (!$order->payment_proof || !Storage::disk('local')->exists($order->payment_proof)) {
             abort(404);
+        }
+
+        if ($request->boolean('inline')) {
+            return Storage::disk('local')->response($order->payment_proof);
         }
 
         $extension = pathinfo($order->payment_proof, PATHINFO_EXTENSION);

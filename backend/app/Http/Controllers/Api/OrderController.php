@@ -76,7 +76,7 @@ class OrderController extends Controller
         $order->update(['payment_proof' => $path]);
 
         if ($previousPath && $previousPath !== $path) {
-            Storage::disk('public')->delete($previousPath);
+            Storage::disk('local')->delete($previousPath);
         }
 
         $order->load('items.product');
@@ -227,9 +227,7 @@ class OrderController extends Controller
             'payment_method' => $order->payment_method,
             'payment_method_label' => $order->payment_method_label,
             'has_payment_proof' => (bool) $order->payment_proof,
-            'payment_proof_extension' => $order->payment_proof
-                ? strtolower(pathinfo($order->payment_proof, PATHINFO_EXTENSION))
-                : null,
+            'payment_proof_extension' => $order->paymentProofExtension(),
             'status' => $order->status,
             'status_label' => $order->status_label,
             'created_at' => $order->created_at?->toISOString(),

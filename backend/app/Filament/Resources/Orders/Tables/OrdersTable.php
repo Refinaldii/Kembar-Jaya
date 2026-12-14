@@ -7,6 +7,7 @@ use App\Models\OrderItem;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Tables\Columns\SelectColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -70,9 +71,20 @@ class OrdersTable
                         TextInput::make('recipient_phone')->label('No. telepon'),
                         Textarea::make('items_summary')->label('Rincian barang')->rows(5)->columnSpanFull(),
                         TextInput::make('payment_method')->label('Metode pembayaran'),
+                        ImageEntry::make('payment_proof_preview')
+                            ->label('Foto bukti pembayaran')
+                            ->state(fn (Order $record): ?string => $record->hasImagePaymentProof()
+                                ? route('admin.orders.payment-proof', ['order' => $record, 'inline' => 1])
+                                : null)
+                            ->imageHeight(260)
+                            ->extraImgAttributes(['class' => 'rounded-lg border object-contain'])
+                            ->visible(fn (Order $record): bool => $record->hasImagePaymentProof())
+                            ->columnSpanFull(),
                         TextEntry::make('payment_proof')
                             ->label('Bukti pembayaran')
-                            ->formatStateUsing(fn (?string $state): string => filled($state) ? 'Unduh bukti pembayaran' : 'Belum diunggah')
+                            ->formatStateUsing(fn (?string $state, Order $record): string => filled($state)
+                                ? ($record->hasImagePaymentProof() ? 'Unduh gambar asli' : 'Unduh bukti pembayaran')
+                                : 'Belum diunggah')
                             ->url(fn (Order $record): ?string => $record->payment_proof ? route('admin.orders.payment-proof', $record) : null)
                             ->openUrlInNewTab(),
                         TextInput::make('status_label')->label('Status'),

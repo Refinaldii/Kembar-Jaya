@@ -65,7 +65,6 @@
     <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap:wrap; gap:16px; margin-top: 24px; padding-top: 20px; border-top: 2px solid var(--border);">
         <div>
             <div style="font-size: 20px; font-weight: 700;">Total Belanja: <span style="color: var(--primary);">Rp{{ number_format($total, 0, ',', '.') }}</span></div>
-            <div style="font-size: 12px; color: var(--muted); margin-top: 4px;">Ongkos kirim akan dihitung terpisah setelah integrasi API pengiriman aktif.</div>
         </div>
         @auth
             <a href="{{ route('checkout.index') }}" class="btn-auth" style="padding: 12px 28px; font-size: 15px;">Lanjut ke Pembayaran &rarr;</a>

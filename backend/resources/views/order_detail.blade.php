@@ -23,15 +23,46 @@
             <div style="font-weight:700; color:var(--primary-dark); margin-bottom:6px;">Instruksi Pembayaran</div>
             <p style="font-size:13px; color:var(--muted); line-height:1.6; margin-bottom:12px;">
                 @if($order->payment_method === 'bank_transfer')
-                    Silakan transfer sebesar <strong>Rp{{ number_format($order->total_amount, 0, ',', '.') }}</strong> ke Rekening BCA <strong>1234-5678-90</strong> a.n. <strong>Kembar Jaya Farm</strong>.
+                    Silakan transfer sebesar <strong>Rp{{ number_format($order->total_amount, 0, ',', '.') }}</strong> ke Rekening BCA <strong>780-561-6393</strong> a.n. <strong>Kembar Jaya Farm</strong>.
                 @else
                     Silakan selesaikan pembayaran e-wallet sebesar <strong>Rp{{ number_format($order->total_amount, 0, ',', '.') }}</strong> ke nomor <strong>0812-3456-7890</strong> a.n. <strong>Kembar Jaya Farm</strong>.
                 @endif
             </p>
-            <form action="{{ route('orders.confirm-payment', $order->id) }}" method="POST">
+
+            @if($order->payment_proof)
+                <div style="margin-bottom:14px; padding:12px; background:#eef7ee; border:1px solid #c3e6cb; border-radius:8px; font-size:13px; color:#155724;">
+                    <div style="font-weight:600; margin-bottom:8px;">Bukti pembayaran sudah dikirim dan menunggu verifikasi admin.</div>
+                    @if($order->hasImagePaymentProof())
+                        <div style="margin-bottom:8px;">
+                            <a href="{{ route('orders.payment-proof', $order) }}" target="_blank" rel="noopener">
+                                <img src="{{ route('orders.payment-proof', $order) }}" alt="Bukti Pembayaran {{ $order->order_number }}" style="max-width:100%; max-height:220px; border-radius:8px; border:1px solid var(--border); display:block;">
+                            </a>
+                        </div>
+                    @endif
+                    <a href="{{ route('orders.payment-proof', $order) }}" target="_blank" rel="noopener" class="btn-sm btn-secondary" style="display:inline-block; text-decoration:none;">Lihat Bukti Pembayaran</a>
+                </div>
+            @endif
+
+            <form action="{{ route('orders.confirm-payment', $order->id) }}" method="POST" enctype="multipart/form-data">
                 @csrf
-                <button type="submit" class="btn-auth" style="padding:10px 18px; font-size:13px;">Konfirmasi Sudah Bayar</button>
+                <div style="margin-bottom:12px;">
+                    <label for="payment_proof" style="display:block; font-size:13px; font-weight:600; margin-bottom:6px;">Upload Foto / Screenshot Bukti Pembayaran (JPG, PNG, WEBP, atau PDF; maks. 5 MB)</label>
+                    <input type="file" id="payment_proof" name="payment_proof" class="form-input" style="width:100%;" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf" required>
+                </div>
+                <button type="submit" class="btn-auth" style="padding:10px 18px; font-size:13px;">{{ $order->payment_proof ? 'Ganti Bukti Pembayaran' : 'Kirim Bukti Pembayaran' }}</button>
             </form>
+        </div>
+        @elseif($order->payment_proof)
+        <div style="margin-top:18px; padding:16px; background:#fff; border-radius:10px; border:1px solid var(--border);">
+            <div style="font-weight:700; color:var(--primary-dark); margin-bottom:8px;">Bukti Pembayaran</div>
+            @if($order->hasImagePaymentProof())
+                <div style="margin-bottom:8px;">
+                    <a href="{{ route('orders.payment-proof', $order) }}" target="_blank" rel="noopener">
+                        <img src="{{ route('orders.payment-proof', $order) }}" alt="Bukti Pembayaran {{ $order->order_number }}" style="max-width:100%; max-height:220px; border-radius:8px; border:1px solid var(--border); display:block;">
+                    </a>
+                </div>
+            @endif
+            <a href="{{ route('orders.payment-proof', $order) }}" target="_blank" rel="noopener" class="btn-sm btn-secondary" style="display:inline-block; text-decoration:none;">Lihat Bukti Pembayaran</a>
         </div>
         @endif
     </div>

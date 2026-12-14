@@ -58,4 +58,16 @@ class Order extends Model
     {
         return self::PAYMENT_LABELS[$this->payment_method] ?? ucfirst(str_replace('_', ' ', (string) $this->payment_method));
     }
+
+    public function paymentProofExtension(): ?string
+    {
+        return $this->payment_proof
+            ? strtolower(pathinfo($this->payment_proof, PATHINFO_EXTENSION))
+            : null;
+    }
+
+    public function hasImagePaymentProof(): bool
+    {
+        return in_array($this->paymentProofExtension(), ['jpg', 'jpeg', 'png', 'webp'], true);
+    }
 }

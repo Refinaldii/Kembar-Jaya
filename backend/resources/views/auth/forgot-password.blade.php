@@ -38,6 +38,10 @@
                     value="{{ old('email') }}"
                     required
                     autofocus
+                    autocomplete="username"
+                    autocapitalize="none"
+                    autocorrect="off"
+                    spellcheck="false"
                     placeholder="contoh@email.com"
                 >
             </div>
