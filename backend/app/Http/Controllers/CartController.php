@@ -7,9 +7,14 @@ use Illuminate\Http\Request;
 
 class CartController extends Controller
 {
+    public static function sessionKey(): string
+    {
+        return 'cart_' . auth()->id();
+    }
+
     public function index()
     {
-        $sessionCart = session()->get('cart', []);
+        $sessionCart = session()->get(self::sessionKey(), []);
         $cart = [];
         $total = 0;
 
@@ -37,7 +42,7 @@ class CartController extends Controller
                 $total += $price * $qty;
             }
 
-            session()->put('cart', $cart);
+            session()->put(self::sessionKey(), $cart);
         }
 
         return view('cart', compact('cart', 'total'));
@@ -52,7 +57,7 @@ class CartController extends Controller
             return back()->with('error', 'Maaf, stok produk "' . $product->name . '" sedang habis.');
         }
 
-        $cart = session()->get('cart', []);
+        $cart = session()->get(self::sessionKey(), []);
         $currentQty = isset($cart[$id]) ? (int) $cart[$id]['quantity'] : 0;
         $newQty = $currentQty + $quantity;
 
@@ -82,7 +87,7 @@ class CartController extends Controller
 
     public function update(Request $request, $id)
     {
-        $cart = session()->get('cart', []);
+        $cart = session()->get(self::sessionKey(), []);
         if (!isset($cart[$id])) {
             return redirect()->route('cart.index')->with('error', 'Produk tidak ditemukan di keranjang.');
         }
@@ -90,14 +95,14 @@ class CartController extends Controller
         $product = Product::find($id);
         if (!$product) {
             unset($cart[$id]);
-            session()->put('cart', $cart);
+            session()->put(self::sessionKey(), $cart);
             return redirect()->route('cart.index')->with('error', 'Produk sudah tidak tersedia.');
         }
 
         $quantity = $request->integer('quantity', 1);
         if ($quantity <= 0) {
             unset($cart[$id]);
-            session()->put('cart', $cart);
+            session()->put(self::sessionKey(), $cart);
             return redirect()->route('cart.index')->with('success', 'Produk dihapus dari keranjang.');
         }
 
@@ -115,10 +120,10 @@ class CartController extends Controller
 
     public function remove($id)
     {
-        $cart = session()->get('cart', []);
+        $cart = session()->get(self::sessionKey(), []);
         if (isset($cart[$id])) {
             unset($cart[$id]);
-            session()->put('cart', $cart);
+            session()->put(self::sessionKey(), $cart);
         }
 
         return redirect()->route('cart.index')->with('success', 'Produk berhasil dihapus dari keranjang.');

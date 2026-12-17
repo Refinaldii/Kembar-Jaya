@@ -13,7 +13,7 @@ class CheckoutController extends Controller
 {
     public function index()
     {
-        $cart = session()->get('cart', []);
+        $cart = session()->get(CartController::sessionKey(), []);
         if (empty($cart)) {
             return redirect()->route('cart.index')->with('error', 'Keranjang belanja masih kosong.');
         }
@@ -43,7 +43,7 @@ class CheckoutController extends Controller
 
     public function store(Request $request)
     {
-        $cart = session()->get('cart', []);
+        $cart = session()->get(CartController::sessionKey(), []);
         if (empty($cart)) {
             return redirect()->route('cart.index')->with('error', 'Keranjang belanja masih kosong.');
         }
@@ -126,7 +126,7 @@ class CheckoutController extends Controller
             return redirect()->route('cart.index')->with('error', $e->getMessage());
         }
 
-        session()->forget('cart');
+        session()->forget(CartController::sessionKey());
 
         $successMessage = $order->payment_method === 'cod'
             ? 'Pesanan ' . $order->order_number . ' berhasil dibuat! Pembayaran dilakukan saat barang diterima.'

@@ -3,9 +3,26 @@ window.KJF_STORE = {
     TOKEN_KEY: 'kjf_token_v1',
     USER_KEY: 'kjf_user_v1',
 
+    isLoggedIn() {
+        const user = this.getUser();
+        return Boolean(this.getToken() && user && user.id);
+    },
+
+    getCartStorageKey() {
+        const user = this.getUser();
+        if (!this.getToken() || !user || !user.id) {
+            return null;
+        }
+        return `${this.CART_KEY}_user_${user.id}`;
+    },
+
     getCart() {
+        const key = this.getCartStorageKey();
+        if (!key) {
+            return [];
+        }
         try {
-            const raw = localStorage.getItem(this.CART_KEY);
+            const raw = localStorage.getItem(key);
             const parsed = raw ? JSON.parse(raw) : [];
             return Array.isArray(parsed) ? parsed : [];
         } catch {
@@ -14,11 +31,19 @@ window.KJF_STORE = {
     },
 
     saveCart(items) {
-        localStorage.setItem(this.CART_KEY, JSON.stringify(items));
+        const key = this.getCartStorageKey();
+        if (!key) {
+            return;
+        }
+        localStorage.setItem(key, JSON.stringify(items));
         this.notifyChange();
     },
 
     addToCart(product, quantity = 1) {
+        if (!this.isLoggedIn()) {
+            throw new Error('Silakan login terlebih dahulu untuk menambahkan produk ke keranjang.');
+        }
+
         const qty = Math.max(1, parseInt(quantity, 10) || 1);
         const stock = parseInt(product.stock, 10) || 0;
         if (stock <= 0) {
@@ -56,6 +81,9 @@ window.KJF_STORE = {
     },
 
     updateCartQty(productId, quantity) {
+        if (!this.isLoggedIn()) {
+            return [];
+        }
         let cart = this.getCart();
         const qty = parseInt(quantity, 10) || 0;
         if (qty <= 0) {
@@ -63,8 +91,8 @@ window.KJF_STORE = {
         } else {
             cart = cart.map((item) => {
                 if (item.product_id !== productId) return item;
-                const maxStock = item.stock > 0 ? item.stock : qty;
-                return { ...item, quantity: Math.min(qty, maxStock) };
+                if ((parseInt(item.stock, 10) || 0) <= 0) return item;
+                return { ...item, quantity: Math.min(qty, item.stock) };
             });
         }
         this.saveCart(cart);
@@ -72,13 +100,19 @@ window.KJF_STORE = {
     },
 
     removeFromCart(productId) {
+        if (!this.isLoggedIn()) {
+            return [];
+        }
         const cart = this.getCart().filter((item) => item.product_id !== productId);
         this.saveCart(cart);
         return cart;
     },
 
     clearCart() {
-        localStorage.removeItem(this.CART_KEY);
+        const key = this.getCartStorageKey();
+        if (key) {
+            localStorage.removeItem(key);
+        }
         this.notifyChange();
     },
 
@@ -104,6 +138,7 @@ window.KJF_STORE = {
     },
 
     setAuth(token, user) {
+        localStorage.removeItem(this.CART_KEY);
         localStorage.setItem(this.TOKEN_KEY, token);
         localStorage.setItem(this.USER_KEY, JSON.stringify(user));
         this.notifyChange();
@@ -112,6 +147,7 @@ window.KJF_STORE = {
     clearAuth() {
         localStorage.removeItem(this.TOKEN_KEY);
         localStorage.removeItem(this.USER_KEY);
+        localStorage.removeItem(this.CART_KEY);
         this.notifyChange();
     },
 

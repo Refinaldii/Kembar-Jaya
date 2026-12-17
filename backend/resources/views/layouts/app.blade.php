@@ -8,7 +8,7 @@
 </head>
 <body>
     @php
-        $cartCount = collect(session('cart', []))->sum('quantity');
+        $cartCount = auth()->check() ? collect(session(\App\Http\Controllers\CartController::sessionKey(), []))->sum('quantity') : 0;
     @endphp
 
     <!-- Navigation (Frontend) -->

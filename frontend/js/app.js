@@ -82,7 +82,7 @@
         adminLinkEl.href = window.KJF_CONFIG.getBackendOrigin() + '/admin';
 
         const user = window.KJF_STORE.getUser();
-        const isLoggedIn = Boolean(user && window.KJF_STORE.getToken());
+        const isLoggedIn = window.KJF_STORE.isLoggedIn();
         const isAdmin = isLoggedIn && user.role === 'admin';
         adminLinkEl.closest('li').classList.toggle('hidden', !isAdmin);
         document.querySelectorAll('.auth-only').forEach((el) => el.classList.toggle('hidden', !isLoggedIn));
@@ -1345,6 +1345,12 @@
     }
 
     function handleError(err) {
+        if (err && err.status === 401) {
+            postLoginRedirect = window.location.hash || '#/home';
+            toast('Sesi berakhir, silakan login kembali.', true);
+            window.location.hash = '#/login';
+            return;
+        }
         if (err && err.isNetworkError) {
             showApiBanner(err.message);
         }
@@ -1380,6 +1386,21 @@
 
     async function router() {
         const currentRoute = window.location.hash || '#/home';
+        const raw = currentRoute.replace(/^#\/?/, '');
+        const [pathPart, queryPart = ''] = raw.split('?');
+        const parts = pathPart.split('/').filter(Boolean);
+        const route = parts[0] || 'home';
+        const param = parts[1] ? decodeURIComponent(parts[1]) : null;
+
+        const isPublicRoute =
+            route === 'home' || route === 'login' || route === 'forgot-password' || route === 'reset-password';
+        if (!window.KJF_STORE.isLoggedIn() && !isPublicRoute) {
+            postLoginRedirect = currentRoute;
+            toast('Silakan login terlebih dahulu untuk mengakses halaman ini.');
+            window.location.hash = '#/login';
+            return;
+        }
+
         if (routeHistory[routeHistoryIndex] !== currentRoute) {
             routeHistory.splice(routeHistoryIndex + 1);
             routeHistory.push(currentRoute);
@@ -1388,12 +1409,6 @@
 
         syncNavbar();
         document.getElementById('nav-links').classList.remove('open');
-
-        const raw = currentRoute.replace(/^#\/?/, '');
-        const [pathPart, queryPart = ''] = raw.split('?');
-        const parts = pathPart.split('/').filter(Boolean);
-        const route = parts[0] || 'home';
-        const param = parts[1] ? decodeURIComponent(parts[1]) : null;
 
         try {
             if (route === 'home') {
@@ -1435,6 +1450,12 @@
         const btn = e.target.closest('[data-quick-add]');
         if (!btn) return;
         const id = Number(btn.dataset.quickAdd);
+        if (!window.KJF_STORE.isLoggedIn()) {
+            postLoginRedirect = `#/products/${id}`;
+            toast('Silakan login terlebih dahulu untuk menambahkan produk ke keranjang.');
+            window.location.hash = '#/login';
+            return;
+        }
         const prod = lastProductsCache.find((p) => p.id === id);
         if (!prod) return;
         try {
@@ -1453,6 +1474,7 @@
 
     document.getElementById('logout-btn').addEventListener('click', () => {
         orderStatusFilter = '';
+        postLoginRedirect = '#/home';
         window.KJF_STORE.clearAuth();
         toast('Anda telah keluar.');
         window.location.hash = '#/home';

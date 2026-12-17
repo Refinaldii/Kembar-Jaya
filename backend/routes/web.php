@@ -8,17 +8,18 @@ use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [PublicController::class, 'index'])->name('home');
-Route::get('/products', [PublicController::class, 'products'])->name('products.index');
-Route::get('/product/{id}', [PublicController::class, 'product'])->name('products.show');
-Route::get('/articles', [PublicController::class, 'articles'])->name('articles.index');
-Route::get('/articles/{slugOrId}', [PublicController::class, 'article'])->name('articles.show');
-
-Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
-Route::post('/cart/add/{id}', [CartController::class, 'add'])->name('cart.add');
-Route::patch('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
-Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
 
 Route::middleware('auth')->group(function () {
+    Route::get('/products', [PublicController::class, 'products'])->name('products.index');
+    Route::get('/product/{id}', [PublicController::class, 'product'])->name('products.show');
+    Route::get('/articles', [PublicController::class, 'articles'])->name('articles.index');
+    Route::get('/articles/{slugOrId}', [PublicController::class, 'article'])->name('articles.show');
+
+    Route::get('/cart', [CartController::class, 'index'])->name('cart.index');
+    Route::post('/cart/add/{id}', [CartController::class, 'add'])->name('cart.add');
+    Route::patch('/cart/update/{id}', [CartController::class, 'update'])->name('cart.update');
+    Route::delete('/cart/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+
     Route::get('/checkout', [CheckoutController::class, 'index'])->name('checkout.index');
     Route::post('/checkout', [CheckoutController::class, 'store'])->name('checkout.store');
 
