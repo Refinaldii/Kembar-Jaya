@@ -15,25 +15,25 @@
 
 <!-- Features -->
 <div class="grid grid-4" style="margin-bottom:30px;">
-    <div class="card" style="text-align:center; padding:20px;">
+    <a href="{{ route('products.index') }}" class="card" style="text-align:center; padding:20px; text-decoration:none; color:inherit;">
         <div style="font-size:28px; margin-bottom:8px;">🌱</div>
         <div style="font-weight:700; margin-bottom:4px;">Produk Segar</div>
         <div style="font-size:12px; color:var(--muted);">Bibit &amp; tanaman pilihan langsung dari kebun</div>
-    </div>
-    <div class="card" style="text-align:center; padding:20px;">
+    </a>
+    <a href="{{ route('articles.index') }}" class="card" style="text-align:center; padding:20px; text-decoration:none; color:inherit;">
         <div style="font-size:28px; margin-bottom:8px;">📚</div>
         <div style="font-weight:700; margin-bottom:4px;">Edukasi Pertanian</div>
         <div style="font-size:12px; color:var(--muted);">Artikel panduan bertani untuk pemula hingga mahir</div>
-    </div>
-    <div class="card" style="text-align:center; padding:20px;">
+    </a>
+    <a href="{{ route('cart.index') }}" class="card" style="text-align:center; padding:20px; text-decoration:none; color:inherit;">
         <div style="font-size:28px; margin-bottom:8px;">🛒</div>
         <div style="font-weight:700; margin-bottom:4px;">Belanja Mudah</div>
         <div style="font-size:12px; color:var(--muted);">Proses pemesanan cepat &amp; transparan</div>
-    </div>
-    <div class="card" style="text-align:center; padding:20px;">
+    </a>
+    <div class="card" role="button" tabindex="0" onclick="alert('Layanan Konsultasi Gratis via WhatsApp akan segera hadir.')" style="text-align:center; padding:20px; cursor:pointer;">
         <div style="font-size:28px; margin-bottom:8px;">💬</div>
         <div style="font-weight:700; margin-bottom:4px;">Konsultasi Gratis</div>
-        <div style="font-size:12px; color:var(--muted);">Bantuan perawatan tanaman dari tim kami</div>
+        <div style="font-size:12px; color:var(--muted);">Bantuan perawatan tanaman dari tim kami (WhatsApp segera hadir)</div>
     </div>
 </div>
 

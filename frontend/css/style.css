@@ -426,6 +426,24 @@ body {
     backdrop-filter: blur(8px);
 }
 
+.feature-panel {
+    display: block;
+    width: 100%;
+    text-align: center;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid transparent;
+    font: inherit;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+}
+
+.feature-panel:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 28px rgba(17, 54, 24, 0.13);
+    border-color: var(--primary-light);
+}
+
 /* Buttons */
 .btn {
     padding: 10px 18px;

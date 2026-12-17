@@ -204,26 +204,26 @@
             </div>
 
             <div class="grid grid-4">
-                <div class="panel" style="text-align:center;">
+                <a href="#/products" class="panel feature-panel">
                     <div style="font-size:28px; margin-bottom:8px;">🌱</div>
                     <div style="font-weight:700; margin-bottom:4px;">Produk Segar</div>
                     <div style="font-size:12px; color:var(--muted);">Bibit &amp; tanaman pilihan langsung dari kebun</div>
-                </div>
-                <div class="panel" style="text-align:center;">
+                </a>
+                <a href="#/articles" class="panel feature-panel">
                     <div style="font-size:28px; margin-bottom:8px;">📚</div>
                     <div style="font-weight:700; margin-bottom:4px;">Edukasi Pertanian</div>
                     <div style="font-size:12px; color:var(--muted);">Artikel panduan bertani untuk pemula</div>
-                </div>
-                <div class="panel" style="text-align:center;">
+                </a>
+                <a href="#/cart" class="panel feature-panel">
                     <div style="font-size:28px; margin-bottom:8px;">🛒</div>
                     <div style="font-weight:700; margin-bottom:4px;">Belanja Mudah</div>
                     <div style="font-size:12px; color:var(--muted);">Pemesanan praktis dengan pantauan status</div>
-                </div>
-                <div class="panel" style="text-align:center;">
+                </a>
+                <button type="button" id="home-consult-btn" class="panel feature-panel">
                     <div style="font-size:28px; margin-bottom:8px;">💬</div>
                     <div style="font-weight:700; margin-bottom:4px;">Konsultasi Gratis</div>
-                    <div style="font-size:12px; color:var(--muted);">Bantuan perawatan tanaman dari tim kami</div>
-                </div>
+                    <div style="font-size:12px; color:var(--muted);">Bantuan perawatan tanaman dari tim kami (WhatsApp segera hadir)</div>
+                </button>
             </div>
 
             <div class="section-header">
@@ -254,6 +254,19 @@
                 window.location.hash = '#/products';
             });
         });
+
+        const consultBtn = document.getElementById('home-consult-btn');
+        if (consultBtn) {
+            consultBtn.addEventListener('click', () => {
+                const waDigits = String(window.KJF_CONFIG.whatsappNumber || '').replace(/\D/g, '');
+                if (!waDigits) {
+                    toast('Layanan Konsultasi Gratis via WhatsApp akan segera hadir.');
+                    return;
+                }
+                const message = encodeURIComponent('Halo Kembar Jaya Farm, saya ingin konsultasi perawatan tanaman.');
+                window.open(`https://wa.me/${waDigits}?text=${message}`, '_blank', 'noopener');
+            });
+        }
     }
 
     async function renderProducts() {

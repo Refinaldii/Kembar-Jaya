@@ -24,5 +24,7 @@
             return this.getApiBase().replace(/\/api$/, '');
         },
         adminUrl: backendOrigin + '/admin',
+        // Isi nomor WhatsApp format internasional (contoh: 6282264608412) saat siap
+        whatsappNumber: '',
     };
 })();

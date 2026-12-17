@@ -79,11 +79,11 @@
             </div>
             <div class="footer-section">
                 <h4>Kontak</h4>
-                <p>Email: info@kembarjaya.com<br>Telp: +62 812 3456 7890<br>Alamat: Jl. Pertanian No. 123, Yogyakarta</p>
+                <p>Email: kembarjayafarmsrg@gmail.com<br>Telp: +62 822-6460-8412<br>Alamat: Gg. 2, Kebayan 5, Sragen Kulon, Kec. Sragen, Kabupaten Sragen, Jawa Tengah</p>
             </div>
             <div class="footer-section">
                 <h4>Jam Operasional</h4>
-                <p>Senin - Sabtu: 08.00 - 17.00 WIB<br>Instagram: @kembarjayafarm<br>Facebook: Kembar Jaya Farm</p>
+                <p>Senin - Sabtu: 08.00 - 17.00 WIB<br>Instagram: @kembarjayafarm.srg<br>Facebook: Kembar Jaya Farm</p>
             </div>
         </div>
         <div class="footer-bottom">

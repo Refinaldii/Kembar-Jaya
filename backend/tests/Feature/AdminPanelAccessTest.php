@@ -25,6 +25,8 @@ class AdminPanelAccessTest extends TestCase
 
         $this->actingAs($admin)
             ->get('/admin')
-            ->assertOk();
+            ->assertOk()
+            ->assertSeeText('Grafik Penjualan')
+            ->assertDontSeeText('Documentation');
     }
 }
