@@ -763,7 +763,7 @@
                         </div>
                         <div class="form-group" style="margin-bottom:0;">
                             <label class="form-label">No. Telepon / WhatsApp</label>
-                            <input type="tel" id="checkout-recipient-phone" name="recipient_phone" class="form-input" placeholder="08xxxxxxxxxx" inputmode="numeric" pattern="[0-9]{10,15}" minlength="10" autocomplete="tel" required>
+                            <input type="tel" id="checkout-recipient-phone" name="recipient_phone" class="form-input" placeholder="08xxxxxxxxxx" inputmode="numeric" pattern="[0-9]{10,15}" minlength="10" maxlength="12" autocomplete="tel" required>
                         </div>
                     </div>
 
@@ -836,7 +836,7 @@
         `;
 
         document.getElementById('checkout-recipient-phone').addEventListener('input', (event) => {
-            event.target.value = event.target.value.replace(/\D/g, '').slice(0, 15);
+            event.target.value = event.target.value.replace(/\D/g, '').slice(0, 12);
         });
         document.getElementById('checkout-postal-code').addEventListener('input', (event) => {
             event.target.value = event.target.value.replace(/\D/g, '').slice(0, 5);
