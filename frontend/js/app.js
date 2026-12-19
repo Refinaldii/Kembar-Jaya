@@ -222,7 +222,7 @@
                 <button type="button" id="home-consult-btn" class="panel feature-panel">
                     <div style="font-size:28px; margin-bottom:8px;">💬</div>
                     <div style="font-weight:700; margin-bottom:4px;">Konsultasi Gratis</div>
-                    <div style="font-size:12px; color:var(--muted);">Bantuan perawatan tanaman dari tim kami (WhatsApp segera hadir)</div>
+                    <div style="font-size:12px; color:var(--muted);">Bantuan perawatan tanaman dari tim kami </div>
                 </button>
             </div>
 
