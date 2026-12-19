@@ -13,8 +13,8 @@
 
     <!-- Navigation (Frontend) -->
     <nav class="nav" id="frontend-nav">
-        <div class="nav-inner">
-            <a href="{{ route('home') }}" class="logo">KEMBAR JAYA FARM</a>
+        <div class="nav-inner" style="display: flex; align-items: center; justify-content: space-between;">
+            <!-- Kiri: Menu Navigasi -->
             <ul class="nav-links">
                 <li class="{{ request()->routeIs('home') ? 'active' : '' }}"><a href="{{ route('home') }}">Beranda</a></li>
                 <li class="{{ request()->routeIs('products.*') ? 'active' : '' }}"><a href="{{ route('products.index') }}">Produk</a></li>
@@ -38,6 +38,12 @@
                     <li class="{{ request()->routeIs('register') ? 'active' : '' }}"><a href="{{ route('register') }}">Daftar</a></li>
                 @endauth
             </ul>
+
+            <!-- Kanan: Logo Kembar Jaya Farm -->
+            <a href="{{ route('home') }}" class="logo" style="display: flex; align-items: center; gap: 8px;">
+                <img src="{{ asset('images/Logo.png') }}" alt="Kembar Jaya Farm" style="height: 36px; width: auto;">
+                <span>KEMBAR JAYA FARM</span>
+            </a>
         </div>
     </nav>
 
