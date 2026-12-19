@@ -11,6 +11,9 @@ class Order extends Model
     protected $casts = [
         'total_amount' => 'decimal:2',
         'shipping_cost' => 'decimal:2',
+        'processed_at' => 'datetime',
+        'shipped_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
     public const STATUS_LABELS = [
@@ -25,6 +28,23 @@ class Order extends Model
         'e_wallet' => 'E-Wallet (GoPay / OVO / DANA)',
         'cod' => 'Cash on Delivery (Bayar di Tempat)',
     ];
+
+    protected static function booted(): void
+    {
+        static::updating(function (Order $order) {
+            if ($order->isDirty('status')) {
+                if ($order->status === 'paid' && !$order->processed_at) {
+                    $order->processed_at = now();
+                }
+                if ($order->status === 'shipped' && !$order->shipped_at) {
+                    $order->shipped_at = now();
+                }
+                if ($order->status === 'completed' && !$order->completed_at) {
+                    $order->completed_at = now();
+                }
+            }
+        });
+    }
 
     public function user()
     {

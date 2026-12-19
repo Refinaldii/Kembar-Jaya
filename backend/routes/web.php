@@ -6,6 +6,7 @@ use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PublicController;
 use Illuminate\Support\Facades\Route;
+    use App\Models\Order;
 
 Route::get('/', [PublicController::class, 'index'])->name('home');
 
@@ -39,5 +40,10 @@ Route::middleware('auth')->group(function () {
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
+
+Route::get('/admin/orders/{order}/receipt', function (Order $order) {
+    $order->load(['items.product', 'user']);
+    return view('orders.receipt', compact('order'));
+})->middleware(['auth'])->name('orders.receipt');
 
 require __DIR__.'/auth.php';

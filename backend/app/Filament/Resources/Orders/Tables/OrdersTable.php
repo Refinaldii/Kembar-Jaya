@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Orders\Tables;
 
 use App\Models\Order;
 use App\Models\OrderItem;
+use Filament\Actions\Action;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -49,6 +50,11 @@ class OrdersTable
                         ['pending' => $record->labelForStatus('pending')],
                     ))
                     ->selectablePlaceholder(false),
+                TextColumn::make('processed_at')
+                    ->label('Diproses Pada')
+                    ->dateTime('d M Y H:i')
+                    ->placeholder('-')
+                    ->sortable(),
                 TextColumn::make('created_at')
                     ->label('Tanggal')
                     ->dateTime('d M Y H:i')
@@ -61,6 +67,12 @@ class OrdersTable
                     ->options(Order::STATUS_LABELS),
             ])
             ->recordActions([
+                Action::make('cetak_resi')
+                    ->label('Cetak Resi')
+                    ->icon('heroicon-o-printer')
+                    ->color('success')
+                    ->url(fn (Order $record): string => route('orders.receipt', $record))
+                    ->openUrlInNewTab(),
                 ViewAction::make()
                     ->label('Lihat detail')
                     ->modalHeading(fn (Order $record): string => 'Pesanan ' . ($record->order_number ?: '#' . $record->id))
@@ -88,6 +100,9 @@ class OrdersTable
                             ->url(fn (Order $record): ?string => $record->payment_proof ? route('admin.orders.payment-proof', $record) : null)
                             ->openUrlInNewTab(),
                         TextInput::make('status_label')->label('Status'),
+                        TextInput::make('processed_at')->label('Diproses pada'),
+                        TextInput::make('shipped_at')->label('Dikirim pada'),
+                        TextInput::make('completed_at')->label('Selesai pada'),
                         TextInput::make('total_amount')->label('Total')->prefix('Rp'),
                         TextInput::make('shipping_cost')->label('Ongkos kirim')->prefix('Rp'),
                         Textarea::make('shipping_address')->label('Alamat pengiriman')->rows(3)->columnSpanFull(),
@@ -113,6 +128,9 @@ class OrdersTable
                             ->implode("\n"),
                         'payment_method' => $record->payment_method_label,
                         'status_label' => $record->status_label,
+                        'processed_at' => $record->processed_at?->format('d M Y H:i') . ($record->processed_at ? ' WIB' : '') ?: '-',
+                        'shipped_at' => $record->shipped_at?->format('d M Y H:i') . ($record->shipped_at ? ' WIB' : '') ?: '-',
+                        'completed_at' => $record->completed_at?->format('d M Y H:i') . ($record->completed_at ? ' WIB' : '') ?: '-',
                         'total_amount' => number_format((float) $record->total_amount, 0, ',', '.'),
                         'shipping_cost' => number_format((float) $record->shipping_cost, 0, ',', '.'),
                         'shipping_address' => $record->shipping_address,
