@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\ApiTokenService;
 use Illuminate\Auth\Events\PasswordReset;
+use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Password;
@@ -39,12 +40,10 @@ class AuthController extends Controller
             'role' => 'user',
         ]);
 
-        $token = ApiTokenService::createToken($user);
+        event(new Registered($user));
 
         return response()->json([
-            'message' => 'Registrasi berhasil.',
-            'token' => $token,
-            'user' => $this->formatUser($user),
+            'message' => 'Registrasi berhasil! Silakan cek kotak masuk atau folder spam email Anda untuk verifikasi akun sebelum login.',
         ], 201);
     }
 
@@ -65,6 +64,12 @@ class AuthController extends Controller
             return response()->json([
                 'message' => 'Email atau password salah.',
             ], 422);
+        }
+
+        if (!$user->hasVerifiedEmail()) {
+            return response()->json([
+                'message' => 'Email Anda belum diverifikasi. Silakan cek kotak masuk atau folder spam.',
+            ], 403);
         }
 
         $token = ApiTokenService::createToken($user);
